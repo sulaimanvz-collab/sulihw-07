@@ -1,29 +1,39 @@
 import { useState } from "react";
 
+import "./App.css";
+
+import meatImage from "./assets/meat.png";
+import cheeseImage from "./assets/cheese.png";
+import saladImage from "./assets/salad.png";
+import tomatoImage from "./assets/tomato.png";
+
+import IngredientCard from "./components/IngridientCard/IngredientCard";
+import BurgerView from "./components/BurgerView/BurgerView";
+
 const App = () => {
   const ingredientsList = [
     {
       name: "Meat",
       price: 100,
-      image: "meat.jpg",
+      image: meatImage,
     },
 
     {
       name: "Cheese",
       price: 50,
-      image: "cheese.jpg",
+      image: cheeseImage,
     },
 
     {
       name: "Salad",
       price: 20,
-      image: "salad.jpg",
+      image: saladImage,
     },
 
     {
-      name: "Bacon",
+      name: "Tomato",
       price: 30,
-      image: "bacon.jpg",
+      image: tomatoImage,
     },
   ];
 
@@ -31,7 +41,7 @@ const App = () => {
     { name: "Salad", count: 0 },
     { name: "Cheese", count: 0 },
     { name: "Meat", count: 0 },
-    { name: "Bacon", count: 0 },
+    { name: "Tomato", count: 0 },
   ]);
 
   const addIngredient = (name: string) => {
@@ -67,44 +77,46 @@ const App = () => {
   const basePrice = 30;
 
   const totalPrice = ingredients.reduce((sum: number, item) => {
-    if (item.name === "Salad") {
-      return sum + item.count * 20;
+    const ingredientInfo = ingredientsList.find(
+      (ingredient) => ingredient.name === item.name,
+    );
+
+    if (!ingredientInfo) {
+      return sum;
     }
 
-    if (item.name === "Cheese") {
-      return sum + item.count * 50;
-    }
-
-    if (item.name === "Meat") {
-      return sum + item.count * 100;
-    }
-
-    if (item.name === "Bacon") {
-      return sum + item.count * 30;
-    }
-
-    return sum;
+    return sum + item.count * ingredientInfo.price;
   }, basePrice);
 
   return (
-    <div>
-      <h1>Burger Constructor</h1>
+    <div className="container">
+      <div className="left">
+        <h1>Burger Constructor</h1>
 
-      <h2>Total price: {totalPrice}</h2>
+        <h2>Total price: {totalPrice} som</h2>
 
-      {ingredients.map((item) => {
-        return (
-          <div key={item.name}>
-            <p>{item.name}</p>
+        {ingredientsList.map((item) => {
+          const currentIngredient = ingredients.find(
+            (ingredient) => ingredient.name === item.name,
+          );
 
-            <p>{item.count}</p>
+          return (
+            <IngredientCard
+              key={item.name}
+              name={item.name}
+              image={item.image}
+              price={item.price}
+              count={currentIngredient?.count || 0}
+              onAdd={() => addIngredient(item.name)}
+              onRemove={() => removeIngredient(item.name)}
+            />
+          );
+        })}
+      </div>
 
-            <button onClick={() => addIngredient(item.name)}>Add</button>
-
-            <button onClick={() => removeIngredient(item.name)}>Remove</button>
-          </div>
-        );
-      })}
+      <div className="right">
+        <BurgerView ingredients={ingredients} />
+      </div>
     </div>
   );
 };
